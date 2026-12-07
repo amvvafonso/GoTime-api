@@ -1,37 +1,43 @@
-# gotime
+# GoTime API
 
-This project was created using the [Ktor Project Generator](https://start.ktor.io).
+API REST da aplicação [GoTime](https://github.com/xSkillzPTx/GoTime), uma agenda Android com
+agendas partilhadas e avisos de saída baseados na localização.
 
-Here are some useful links to get you started:
- * [Ktor Documentation](https://ktor.io/docs/home.html)
- * [Ktor GitHub page](https://github.com/ktorio/ktor)
- * [Ktor Slack chat](https://app.slack.com/client/T09229ZC6/C0A974TJ9). [Request an invite](https://surveys.jetbrains.com/s3/kotlin-slack-sign-up).
+Trabalho prático de **Desenvolvimento de Aplicações Móveis**, Licenciatura em
+Engenharia Informática da Universidade Politécnica de Tomar, ano letivo 2026/27.
 
+## Autores
 
-## Features
-Here's a list of features included in this project:
+| Nº    | Nome         |
+|-------|--------------|
+| 26165 | Igor Fonseca |
+| 27502 | Afonso Viana |
 
-| Name | Description |
-|------|-------------|
-| [Call Logging](https://start.ktor.io/p/io.ktor/server-call-logging) | Logs client requests |
-| [Content Negotiation](https://start.ktor.io/p/io.ktor/server-content-negotiation) | Provides automatic content conversion according to Content-Type and Accept headers |
-| [kotlinx.serialization](https://start.ktor.io/p/io.ktor/server-kotlinx-serialization) | Handles JSON serialization using kotlinx.serialization library |
-| [Resources](https://start.ktor.io/p/io.ktor/server-resources) | Provides type-safe routing |
-| [Status Pages](https://start.ktor.io/p/io.ktor/server-status-pages) | Provides exception handling for routes |
+## Tecnologias
 
+- [FastAPI](https://fastapi.tiangolo.com/): framework web
+- [Uvicorn](https://www.uvicorn.org/): servidor ASGI
 
-## Building & Running
-To build or run the project, use one of the following tasks:
+## Como executar
 
+Requisitos: Python 3 (testado com 3.15).
 
-| Task | Description |
-|------|-------------|
-| `./gradlew test`    | Run the tests     |
-| `./gradlew build`   | Build the project |
-| `./gradlew run`     | Run the server    |
-
-If the server starts successfully, you'll see the following output:
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+fastapi dev app/main.py
 ```
-2024-12-04 14:32:45.584 [main] INFO  Application - Application started in 0.303 seconds.
-2024-12-04 14:32:45.682 [main] INFO  Application - Responding at http://0.0.0.0:8080
-```
+
+O servidor fica disponível em `http://localhost:8000`.
+
+## Documentação
+
+Com o servidor a correr, a documentação interativa de todos os endpoints está em
+`http://localhost:8000/docs`, onde também dá para testá-los.
+
+## Endpoints
+
+| Método | Caminho   | Descrição                      |
+|--------|-----------|--------------------------------|
+| GET    | `/health` | Verifica se o servidor responde |

@@ -1,9 +1,0 @@
-ktor:
-  deployment:
-    port: 8080
-  application:
-    modules:
-      - pt.uptomar.dam2026.SerializationKt.configureSerialization
-      - pt.uptomar.dam2026.ResourcesKt.configureResources
-      - pt.uptomar.dam2026.StatusPagesKt.configureStatusPages
-      - pt.uptomar.dam2026.RoutingKt.configureRouting
