@@ -65,7 +65,7 @@ def verify(authorization: str = Header()):
         resultado = con.execute(
             """SELECT u.user_id, u.email
             from sessions s join utilizadores u on u.user_id = s.user_id
-            where s.token = %s""",
+            where s.token = %s AND s.expires_at > now()""",
             [token],
         ).fetchone()
         if resultado is None:
