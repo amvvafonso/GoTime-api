@@ -1,17 +1,15 @@
-from fastapi import FastAPI
-import psycopg2
-import uuid
 import hashlib
+import os
+import uuid
+
+import psycopg
+from dotenv import load_dotenv
+from fastapi import FastAPI
+
+load_dotenv()
+DATABASE_URL = os.environ["DATABASE_URL"]
 
 app = FastAPI(title="GoTime API")
-
-con = psycopg2.connect(
-    dbname="gotime",
-    user="",
-    password="",
-    host="176.79.176.185",
-    port=5432,
-)
 
 
 @app.get("/")
@@ -47,15 +45,15 @@ def register(email, password):
     if email is None or password is None:
         return {"success": False, "response": "É obrigatório fornecer Credenciais"}
 
-    cursor = con.cursor()
-    cursor.execute("SELECT user_id from utilizadores where email=%s", [email])
-    if cursor.fetchone() is not None:
-        return {"success": False, "response": "Utilizador ja criado"}
+    with psycopg.connect(DATABASE_URL) as con:
+        existente = con.execute(
+            "SELECT user_id from utilizadores where email=%s", [email]
+        ).fetchone()
+        if existente is not None:
+            return {"success": False, "response": "Utilizador ja criado"}
 
-    cursor.execute(
-        "INSERT INTO utilizadores (email, password) values (%s, %s)",
-        [email, hashlib.sha256(password.encode("utf-8")).hexdigest()],
-    )
-    con.commit()
-    cursor.close()
-    return {"success": True}
+        con.execute(
+            "INSERT INTO utilizadores (email, password) values (%s, %s)",
+            [email, hashlib.sha256(password.encode("utf-8")).hexdigest()],
+        )
+        return {"success": True}
