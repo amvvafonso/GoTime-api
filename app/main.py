@@ -21,23 +21,19 @@ def health():
 def login(email, password):
     if email is None or password is None:
         return {"success": False, "response": "É obrigatório fornecer Credenciais"}
-    cursor = con.cursor()
-    cursor.execute(
-        "SELECT user_id FROM utilizadores where email=%s and password=%s",
-        [email, hashlib.sha256(password.encode("utf-8")).hexdigest()],
-    )
-    result = cursor.fetchone()
-    if result is None:
-        return {"success": False, "response": "Credenciais erradas"}
-
-    token = uuid.uuid1()
-    cursor.execute(
-        "insert into sessions (session_id, user_id, token) values (%s, %s, %s)",
-        [uuid.uuid1().hex, result, token.hex],
-    )
-    con.commit()
-    cursor.close()
-    return {"success": True, "token": token}
+    with psycopg.connect(DATABASE_URL) as con:
+        result = con.execute(
+            "SELECT user_id FROM utilizadores where email=%s and password=%s",
+            [email, hashlib.sha256(password.encode("utf-8")).hexdigest()],
+        ).fetchone()
+        if result is None:
+            return {"success": False, "response": "Credenciais erradas"}
+        token = uuid.uuid1()
+        con.execute(
+            "insert into sessions (session_id, user_id, token) values (%s, %s, %s)",
+            [uuid.uuid1().hex, result[0], token.hex],
+        )
+        return {"success": True, "token": token.hex}
 
 
 @app.post("/register")
