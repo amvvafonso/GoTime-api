@@ -5,11 +5,17 @@ import uuid
 import psycopg
 from dotenv import load_dotenv
 from fastapi import FastAPI
+from pydantic import BaseModel
 
 load_dotenv()
 DATABASE_URL = os.environ["DATABASE_URL"]
 
 app = FastAPI(title="GoTime API")
+
+
+class Credenciais(BaseModel):
+    email: str
+    password: str
 
 
 @app.get("/")
@@ -18,13 +24,11 @@ def health():
 
 
 @app.post("/login")
-def login(email, password):
-    if email is None or password is None:
-        return {"success": False, "response": "É obrigatório fornecer Credenciais"}
+def login(dados: Credenciais):
     with psycopg.connect(DATABASE_URL) as con:
         result = con.execute(
             "SELECT user_id FROM utilizadores where email=%s and password=%s",
-            [email, hashlib.sha256(password.encode("utf-8")).hexdigest()],
+            [dados.email, hashlib.sha256(dados.password.encode("utf-8")).hexdigest()],
         ).fetchone()
         if result is None:
             return {"success": False, "response": "Credenciais erradas"}
@@ -37,19 +41,17 @@ def login(email, password):
 
 
 @app.post("/register")
-def register(email, password):
-    if email is None or password is None:
-        return {"success": False, "response": "É obrigatório fornecer Credenciais"}
+def register(dados: Credenciais):
 
     with psycopg.connect(DATABASE_URL) as con:
         existente = con.execute(
-            "SELECT user_id from utilizadores where email=%s", [email]
+            "SELECT user_id from utilizadores where email=%s", [dados.email]
         ).fetchone()
         if existente is not None:
             return {"success": False, "response": "Utilizador ja criado"}
 
         con.execute(
             "INSERT INTO utilizadores (email, password) values (%s, %s)",
-            [email, hashlib.sha256(password.encode("utf-8")).hexdigest()],
+            [dados.email, hashlib.sha256(dados.password.encode("utf-8")).hexdigest()],
         )
         return {"success": True}
