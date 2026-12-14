@@ -16,12 +16,6 @@ con = psycopg2.connect(
 
 @app.get("/")
 def health():
-    cursor = con.cursor()
-    cursor.execute("SELECT version()")
-    version = cursor.fetchone()
-    print(version)
-    cursor.close()
-    con.close()
     return {"estado": "ok"}
 
 
