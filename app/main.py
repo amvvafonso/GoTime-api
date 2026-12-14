@@ -18,12 +18,12 @@ class Credenciais(BaseModel):
     password: str
 
 
-@app.get("/")
+@app.get("/health")
 def health():
     return {"estado": "ok"}
 
 
-@app.post("/login")
+@app.post("/auth/login")
 def login(dados: Credenciais):
     with psycopg.connect(DATABASE_URL) as con:
         result = con.execute(
@@ -40,7 +40,7 @@ def login(dados: Credenciais):
         return {"success": True, "token": token.hex}
 
 
-@app.post("/register")
+@app.post("/auth/register")
 def register(dados: Credenciais):
 
     with psycopg.connect(DATABASE_URL) as con:
