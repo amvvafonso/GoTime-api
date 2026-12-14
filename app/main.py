@@ -7,8 +7,8 @@ app = FastAPI(title="GoTime API")
 
 con = psycopg2.connect(
     dbname="gotime",
-    user="postgres",
-    password="dam2026",
+    user="",
+    password="",
     host="176.79.176.185",
     port=5432,
 )
