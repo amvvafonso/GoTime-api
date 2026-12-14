@@ -4,7 +4,7 @@ import uuid
 
 import psycopg
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, Header
 from pydantic import BaseModel
 
 load_dotenv()
@@ -55,3 +55,19 @@ def register(dados: Credenciais):
             [dados.email, hashlib.sha256(dados.password.encode("utf-8")).hexdigest()],
         )
         return {"success": True}
+
+@app.get("/auth/verify")
+def verify(authorization: str = Header()):
+    # o header chega com "Bearer <token>"; fica só com o token
+    token = authorization.removeprefix("Bearer ")
+
+    with psycopg.connect(DATABASE_URL) as con:
+        resultado = con.execute(
+            """SELECT u.user_id, u.email
+            from sessions s join utilizadores u on u.user_id = s.user_id
+            where s.token = %s""",
+            [token],
+        ).fetchone()
+        if resultado is None:
+            return {"success": False, "response": "Sessão inválida"}
+        return {"success": True, "user" : {"userId":resultado[0], "email": resultado[1]}}
