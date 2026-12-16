@@ -37,7 +37,7 @@ def login(dados: Credenciais):
             "insert into sessions (session_id, user_id, token) values (%s, %s, %s)",
             [uuid.uuid1().hex, result[0], token.hex],
         )
-        return {"success": True, "token": token.hex}
+        return {"success": True, "token": token.hex, "user": {"userId":result[0], "email": dados.email}}
 
 
 @app.post("/auth/register")
@@ -70,4 +70,4 @@ def verify(authorization: str = Header()):
         ).fetchone()
         if resultado is None:
             return {"success": False, "response": "Sessão inválida"}
-        return {"success": True, "user" : {"userId":resultado[0], "email": resultado[1]}}
+        return {"success":True, "user" : {"userId":resultado[0], "email": resultado[1]}}
